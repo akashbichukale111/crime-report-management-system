@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRMS — Crime Report Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+body{background:#cfd8fb;color:#0F172A;font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body:before{content:'';position:fixed;inset:-24px;z-index:-1;background:#cfd8fb url(bg.jpg) center/cover no-repeat;filter:blur(7px)}
+body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.06) 60%,rgba(99,102,241,.12))}
+*{scrollbar-width:thin;scrollbar-color:#22d3ee44 transparent}
+.mono{font-family:'JetBrains Mono',monospace}
+.glass{background:rgba(255,255,255,.58);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 10px 40px rgba(99,102,241,.18)}
+.neon{background:linear-gradient(90deg,#4338ca,#9333ea,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:linear-gradient(90deg,#4f46e5,#9333ea);color:#fff;font-weight:700;padding:.65rem 1.2rem;border-radius:12px;box-shadow:0 6px 22px rgba(79,70,229,.4);transition:.2s;display:inline-flex;gap:.5rem;align-items:center;justify-content:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(147,51,234,.6)}
+.ghost{border:1px solid #4f46e599;color:#312e81;background:#ffffff77;padding:.6rem 1.1rem;border-radius:12px;display:inline-flex;gap:.5rem;align-items:center;justify-content:center;transition:.2s;font-weight:600;font-size:.875rem}
+.ghost:hover{background:#ffffffaa;box-shadow:0 0 18px #22d3ee33}
+.inp{width:100%;background:rgba(255,255,255,.8);border:1px solid #c7d2fe;border-radius:12px;padding:.65rem .9rem;color:#1e1b4b;outline:0;font-size:.9rem}.inp::placeholder{color:#64748b}
+.inp:focus{border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee22}
+select.inp option{background:#fff;color:#1e1b4b}
+.lbl{display:block;font-size:.75rem;color:#475569;margin:0 0 .35rem}
+.float{animation:fl 5s ease-in-out infinite;filter:drop-shadow(0 28px 34px rgba(79,70,229,.35))}@keyframes fl{50%{transform:translateY(-16px)}}
+.anim{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.glitch{animation:gl 4s infinite}@keyframes gl{0%,92%,100%{text-shadow:none}94%{text-shadow:-3px 0 #ec4899,3px 0 #22d3ee}96%{text-shadow:3px 0 #ec4899,-3px 0 #22d3ee}}
+input[type=radio]:checked+div{border-color:#22d3ee;background:#22d3ee15;box-shadow:0 0 20px #22d3ee33}
+:is(.glass,aside,header){color:#1e1b4b}
+:is(.glass,aside,header) :is(.text-slate-200,.text-slate-300,.text-slate-400,.text-slate-500){color:#475569}
+:is(.glass,aside,header) :is(.text-white){color:#1e1b4b}
+:is(.glass,aside,header) :is(.text-cyan-200,.text-cyan-300){color:#4338ca}
+:is(.glass,aside,header) :is(.text-emerald-300){color:#047857}
+:is(.glass,aside,header) :is(.text-amber-300){color:#b45309}
+:is(.glass,aside,header) :is(.text-sky-300){color:#0369a1}
+:is(.glass,aside,header) :is(.text-rose-300){color:#be123c}
+:is(.glass,aside,header) :is(.text-rose-400){color:#e11d48}
+:is(.glass,aside,header) :is(.text-violet-300){color:#6d28d9}
+:is(.glass,aside,header) :is(.text-fuchsia-300){color:#a21caf}
+:is(.glass,aside,header) :is(.text-emerald-200){color:#047857}
+.bg-white\/5{background:rgba(99,102,241,.09)}.border-white\/5{border-color:rgba(99,102,241,.16)}.bg-slate-800,.bg-slate-700{background:#c7d2fe}.border-slate-700{border-color:#a5b4fc}.bg-cyan-400\/10{background:rgba(99,102,241,.14)}
+.\!text-rose-300{color:#be123c!important}.\!border-rose-400\/40{border-color:#fb7185aa!important}
+aside a.hover\:text-white:hover{color:#1e1b4b}aside a.hover\:bg-white\/5:hover{background:rgba(99,102,241,.1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:fixed;inset:0;background:#fff;color:#0f172a;padding:2rem;box-shadow:none;border:none}.no-print{display:none!important}}
+</style></head>
+<body><div id="root"></div>
+<script>
+const $=s=>document.querySelector(s),root=$('#root');
+const ST=['Submitted','Verified','Under Investigation','Action Taken','Closed'],ALL=[...ST,'Rejected'];
+const TY={Theft:'wallet',Cybercrime:'terminal',Assault:'siren',Fraud:'banknote','Missing Person':'user-search','Domestic Violence':'shield-alert',Vandalism:'hammer',Other:'file-warning'};
+const BC={Submitted:'text-amber-300 bg-amber-400/10 border-amber-400/30',Verified:'text-amber-300 bg-amber-400/10 border-amber-400/30','Under Investigation':'text-sky-300 bg-sky-400/10 border-sky-400/30','Action Taken':'text-cyan-300 bg-cyan-400/10 border-cyan-400/30',Closed:'text-emerald-300 bg-emerald-400/10 border-emerald-400/30',Rejected:'text-rose-300 bg-rose-400/10 border-rose-400/30'};
+const badge=s=>`<span class="px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${BC[s]}">${s}</span>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
+let U=JSON.parse(localStorage.u||'null'),T=localStorage.t||'',cur='dashboard',CH=[],ROWS=[];
+const api=async(p,o={})=>{const h={};if(T)h.Authorization='Bearer '+T;if(o.body&&!(o.body instanceof FormData)){h['Content-Type']='application/json';o.body=JSON.stringify(o.body)}
+ const r=await fetch('/api'+p,{...o,headers:h});const j=await r.json().catch(()=>({}));if(r.status===401&&T){logout(true)}if(!r.ok)throw new Error(j.error||'Request failed');return j};
+const toast=(m,e)=>{const d=document.createElement('div');d.className=`anim fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-xl text-sm font-semibold border backdrop-blur ${e?'bg-rose-100 border-rose-300 text-rose-800':'bg-emerald-100 border-emerald-300 text-emerald-800'}`;d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3400)};
+const logout=s=>{localStorage.clear();U=null;T='';location.hash='#/login';if(!s)toast('Signed out')};
+const ic=()=>lucide.createIcons();
+const stepper=s=>{const i=ST.indexOf(s);return s==='Rejected'?'<div class="text-rose-300 text-sm font-semibold border border-rose-400/30 bg-rose-400/10 rounded-xl p-3 text-center">This complaint was rejected after verification</div>':
+ `<div class="flex sm:flex-row flex-col gap-3">${ST.map((x,k)=>`<div class="flex-1 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2"><div class="w-9 h-9 shrink-0 rounded-full grid place-items-center text-sm font-bold ${k<=i?'bg-cyan-400 text-slate-900 shadow-[0_0_18px_#22d3ee]':'bg-slate-800 text-slate-500'}">${k<i||s==='Closed'?'✓':k+1}</div><span class="text-xs ${k<=i?'text-cyan-200':'text-slate-500'}">${x}</span></div>`).join('')}</div>`};
+const tl=u=>u.map(x=>`<div class="border-l-2 border-cyan-400/40 pl-4 pb-4 relative"><i class="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></i><div class="text-xs text-slate-400 mono">${fd(x.created_at)} · ${esc(x.by_name)}</div><div class="mt-1">${badge(x.status)} <span class="text-sm text-slate-300 ml-1">${esc(x.note)}</span></div></div>`).join('');
+
+/* ---------- router ---------- */
+function route(){const[,a,b]=(location.hash.slice(1)||'/').split('/');
+ if(a==='app'){if(!U)return location.hash='#/login';return shell(b||'dashboard')}
+ if(a==='login')return auth(0);if(a==='signup')return auth(1);if(a==='track')return trackPage(b);landing()}
+addEventListener('hashchange',route);
+
+/* ---------- landing ---------- */
+async function landing(){const go=U?'#/app/new':'#/login';
+ root.innerHTML=`<nav class="relative z-10 flex items-center justify-between px-5 lg:px-12 h-20"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-cyan-400 to-fuchsia-500"><i data-lucide="shield-half" class="text-slate-900"></i></div><b class="text-lg">CRMS</b></div>
+ <div class="flex gap-3">${U?'<a class="btn" href="#/app/dashboard">Open console</a>':'<a class="ghost" href="#/login">Sign in</a><a class="btn hidden sm:inline-flex" href="#/signup">Create account</a>'}</div></nav>
+ <section class="relative z-10 px-5 lg:px-12 pt-8 pb-20 max-w-6xl mx-auto anim"><div class="grid lg:grid-cols-2 gap-6 items-center"><div><div class="mono text-xs text-indigo-800 mb-5 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>National citizen-to-police reporting network · online</div>
+ <h1 class="glitch text-5xl sm:text-7xl font-extrabold leading-[1.02] tracking-tight">Report a crime.<br><span class="neon">Watch it move.</span></h1>
+ <p class="text-slate-700 text-lg max-w-2xl mt-6">File a complaint in under three minutes, get a unique case ID, and follow every verification, investigation and action step in real time.</p>
+ <div class="flex flex-wrap gap-3 mt-8"><a class="btn text-base" href="${go}"><i data-lucide="file-plus-2"></i>File a complaint</a><a class="ghost text-base" href="#/track">Track a complaint</a></div>
+ <form id="tf" class="glass mt-10 p-3 flex flex-col sm:flex-row gap-3 max-w-2xl"><div class="flex-1 relative"><i data-lucide="radar" class="absolute left-3 top-3 w-5 h-5 text-cyan-300"></i><input id="tid" class="inp !pl-11 mono" placeholder="Enter complaint ID, e.g. CRMS-2026-1042" required></div><button class="btn">Track now</button></form></div><img src="sticker.webp" alt="CRMS case tracking illustration" class="float w-full max-w-xl mx-auto"></div>
+ <div id="st" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-14"></div>
+ <h2 class="text-3xl font-extrabold mt-20 mb-8">From report to resolution</h2>
+ <div class="grid md:grid-cols-4 gap-4">${[['file-pen-line','Submit','Describe the incident and attach evidence.'],['badge-check','Verify','An officer confirms details with you.'],['search-check','Investigate','Assigned officer works the case and logs every step.'],['flag','Close','Action is taken and the outcome is recorded.']].map(([i,t,d],k)=>`<div class="glass p-5"><div class="flex items-center gap-3 mb-3"><i data-lucide="${i}" class="text-cyan-300"></i><b>${k+1}. ${t}</b></div><p class="text-sm text-slate-400">${d}</p></div>`).join('')}</div>
+ <footer class="mt-20 text-xs text-slate-700 mono">Emergency? Dial 112. CRMS is for non-emergency and post-incident reporting.</footer></section>`;
+ $('#tf').onsubmit=e=>{e.preventDefault();location.hash='#/track/'+$('#tid').value.trim()};ic();
+ try{const s=await api('/public/stats');$('#st').innerHTML=[['Complaints filed',s.total,'text-cyan-300'],['Cases closed',s.closed,'text-emerald-300'],['Active officers',s.officers,'text-violet-300'],['Cities covered',s.cities,'text-fuchsia-300']].map(([l,v,c])=>`<div class="glass p-5"><div class="text-4xl font-extrabold mono ${c}">${v}</div><div class="text-xs text-slate-400 mt-1">${l}</div></div>`).join('')}catch{}}
+
+/* ---------- track ---------- */
+async function trackPage(id){root.innerHTML=`<div class="relative z-10 max-w-3xl mx-auto p-5 pt-10 anim"><a href="#/" class="ghost mb-8"><i data-lucide="arrow-left" class="w-4 h-4"></i>Home</a><h1 class="text-4xl font-extrabold mb-2">Track a <span class="neon">complaint</span></h1><p class="text-slate-700 mb-6">Enter the ID from your receipt to see its current stage.</p>
+ <form id="tf" class="flex gap-3 mb-8"><input id="tid" class="inp mono" value="${esc(id||'')}" placeholder="CRMS-2026-1042" required><button class="btn">Track</button></form><div id="tr"></div></div>`;
+ $('#tf').onsubmit=e=>{e.preventDefault();location.hash='#/track/'+$('#tid').value.trim()};ic();if(!id)return;
+ try{const c=await api('/track/'+encodeURIComponent(id));$('#tr').innerHTML=`<div class="glass p-6 anim"><div class="flex flex-wrap justify-between gap-3 mb-6"><div><div class="mono text-cyan-300">${c.cid}</div><div class="text-2xl font-extrabold">${esc(c.crime_type)}</div><div class="text-sm text-slate-400">${esc(c.location)}, ${esc(c.city)} · filed ${fd(c.created_at)}</div></div><div class="text-right">${badge(c.status)}<div class="text-xs text-slate-400 mt-2">Officer: ${esc(c.officer||'Awaiting assignment')}</div></div></div>${stepper(c.status)}<h3 class="font-bold mt-8 mb-4">Officer remarks</h3>${tl(c.updates)}</div>`}
+ catch(e){$('#tr').innerHTML=`<div class="glass p-6 text-rose-300 anim">${esc(e.message)}. Check the ID and try again.</div>`}}
+
+/* ---------- auth ---------- */
+function auth(su){const demo=[['Citizen','citizen@crms.in','Citizen@123','user'],['Officer','officer@crms.in','Officer@123','shield'],['Admin','admin@crms.in','Admin@123','crown']];
+ root.innerHTML=`<div class="relative z-10 min-h-screen grid lg:grid-cols-2"><div class="hidden lg:flex flex-col justify-center p-16"><a href="#/" class="ghost self-start mb-10"><i data-lucide="arrow-left" class="w-4 h-4"></i>Home</a><h1 class="glitch text-6xl font-extrabold leading-tight">Secure.<br><span class="neon">Accountable.</span><br>Traceable.</h1><p class="text-slate-700 mt-6 max-w-md">Every action on every case is time-stamped and logged. Role-based access keeps citizen data visible only to the people who need it.</p><img src="sticker.webp" alt="" class="float w-full max-w-md mt-8"></div>
+ <div class="flex items-center justify-center p-5"><div class="glass p-8 w-full max-w-md anim"><h2 class="text-2xl font-extrabold mb-6">${su?'Create your account':'Sign in to CRMS'}</h2>
+ <form id="af" class="space-y-4">${su?'<div><label class="lbl">Full name</label><input name="name" class="inp" required></div>':''}<div><label class="lbl">Email</label><input name="email" type="email" class="inp" required></div><div><label class="lbl">Password${su?' (min 8 characters)':''}</label><input name="password" type="password" minlength="${su?8:1}" class="inp" required></div><button class="btn w-full">${su?'Create account':'Sign in'}</button></form>
+ <p class="text-sm text-slate-400 mt-4 text-center">${su?'Already registered? <a class="text-cyan-300" href="#/login">Sign in</a>':'New here? <a class="text-cyan-300" href="#/signup">Create an account</a>'}</p>
+ ${su?'':`<div class="mt-6 border border-dashed border-fuchsia-400/40 rounded-xl p-4 bg-fuchsia-500/5"><div class="mono text-xs text-fuchsia-300 mb-3">DEMO QUICK LOGIN</div><div class="grid grid-cols-3 gap-2">${demo.map(([l,e,p,i])=>`<button data-e="${e}" data-p="${p}" class="dq ghost !px-2 flex-col !gap-1"><i data-lucide="${i}" class="w-5 h-5"></i>${l}</button>`).join('')}</div></div>`}</div></div></div>`;
+ const go=async b=>{try{const r=await api(su?'/signup':'/login',{method:'POST',body:b});T=r.token;U=r.user;localStorage.t=T;localStorage.u=JSON.stringify(U);location.hash='#/app/dashboard'}catch(e){toast(e.message,1)}};
+ $('#af').onsubmit=e=>{e.preventDefault();go(Object.fromEntries(new FormData(e.target)))};
+ document.querySelectorAll('.dq').forEach(b=>b.onclick=()=>go({email:b.dataset.e,password:b.dataset.p}));ic()}
+
+/* ---------- shell ---------- */
+const D=['dashboard','layout-dashboard','Dashboard'],R=['records','folder-search','Case Records'],N=['new','file-plus-2','File Complaint'],RP=['reports','chart-column','Reports'];
+const NAV={citizen:[D,N,['records','folder-open','My Complaints']],officer:[D,R,RP],admin:[D,R,['new','file-plus-2','New Record'],['users','users','Users & Officers'],['logs','scroll-text','Activity Logs'],RP]};
+const modal=(h,side)=>{$('#md').innerHTML=`<div id="ov" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex ${side?'justify-end':'items-center justify-center p-4'}"><div class="glass anim ${side?'w-full max-w-xl h-full overflow-y-auto !rounded-none':'w-full max-w-lg max-h-[90vh] overflow-y-auto'} p-6 relative"><button id="x" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i data-lucide="x"></i></button>${h}</div></div>`;$('#ov').onclick=e=>{if(e.target.id==='ov')shut()};$('#x').onclick=shut;ic()};
+const shut=()=>{$('#md').innerHTML=''};
+function shell(v){const n=NAV[U.role];if(!V[v]||!n.some(x=>x[0]===v))v='dashboard';cur=v;
+ root.innerHTML=`<aside id="sb" class="fixed inset-y-0 left-0 w-64 z-40 bg-white/55 backdrop-blur-xl border-r border-white/70 -translate-x-full lg:translate-x-0 transition p-5 flex flex-col"><a href="#/" class="flex items-center gap-3 mb-8"><div class="w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-cyan-400 to-fuchsia-500"><i data-lucide="shield-half" class="text-slate-900"></i></div><div><b class="block leading-none">CRMS</b><span class="text-[10px] mono text-cyan-300">cyber command</span></div></a>
+ <nav class="space-y-1 flex-1">${n.map(([k,i,l])=>`<a href="#/app/${k}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm border ${k===v?'bg-cyan-400/10 text-cyan-300 border-cyan-400/30 shadow-[0_0_18px_#22d3ee22]':'text-slate-400 hover:text-white hover:bg-white/5 border-transparent'}"><i data-lucide="${i}" class="w-4 h-4"></i>${l}</a>`).join('')}<a href="#/track" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"><i data-lucide="radar" class="w-4 h-4"></i>Track by ID</a></nav>
+ <div class="mono text-[10px] text-slate-500">v1.0 · all actions are logged</div></aside>
+ <div class="lg:ml-64 relative z-10"><header class="sticky top-0 z-30 flex items-center gap-3 px-4 lg:px-8 h-16 bg-white/55 backdrop-blur-xl border-b border-white/70"><button id="mb" class="lg:hidden ghost !p-2"><i data-lucide="menu"></i></button><div class="mono text-xs text-slate-400 hidden sm:block">// ${U.role} console</div><div class="flex-1"></div>
+ <button id="bell" class="ghost !p-2 relative"><i data-lucide="bell"></i><span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-fuchsia-500 animate-pulse"></span></button>
+ <div class="text-right hidden sm:block"><div class="text-sm font-semibold">${esc(U.name)}</div><div class="text-[11px] text-cyan-300 capitalize">${U.role}${U.badge?' · '+esc(U.badge):''}</div></div><div class="w-9 h-9 rounded-full grid place-items-center bg-gradient-to-br from-cyan-400 to-violet-500 text-slate-900 font-bold">${esc(U.name[0])}</div><button id="lo" class="ghost !p-2" title="Sign out"><i data-lucide="log-out"></i></button></header>
+ <main id="main" class="p-4 lg:p-8 max-w-7xl"></main></div><div id="md"></div>`;
+ $('#mb').onclick=()=>$('#sb').classList.toggle('-translate-x-full');$('#lo').onclick=()=>logout();
+ $('#bell').onclick=async()=>{const r=await api('/complaints?limit=6');modal(`<h3 class="text-xl font-extrabold mb-4">Recent activity</h3>${r.map(c=>`<div data-case="${c.cid}" class="p-3 rounded-xl hover:bg-cyan-400/5 cursor-pointer border-b border-white/5"><div class="flex justify-between"><span class="mono text-cyan-300 text-sm">${c.cid}</span>${badge(c.status)}</div><div class="text-sm text-slate-400 mt-1">${esc(c.crime_type)} · ${esc(c.city)}</div></div>`).join('')||'<p class="text-slate-500">Nothing yet.</p>'}`)};
+ $('#md').onclick=e=>{const r=e.target.closest('[data-case]');if(r)openCase(r.dataset.case)};
+ $('#main').onclick=e=>{const r=e.target.closest('[data-case]');if(r)openCase(r.dataset.case)};
+ V[v]().then(ic).catch(e=>{$('#main').innerHTML=`<div class="glass p-6 text-rose-300">${esc(e.message)}</div>`});ic()}
+
+/* ---------- shared widgets ---------- */
+const table=r=>r.length?`<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-slate-400"><tr>${['Case ID','Type','Location','Filed','Officer','Status'].map(h=>`<th class="py-3 px-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody>${r.map(c=>`<tr data-case="${c.cid}" class="border-t border-white/5 hover:bg-cyan-400/5 cursor-pointer"><td class="py-3 px-3 mono text-cyan-300 whitespace-nowrap">${c.priority==='urgent'&&!['Closed','Rejected'].includes(c.status)?'<span class="text-rose-400" title="Urgent">●</span> ':''}${c.cid}</td><td class="px-3">${esc(c.crime_type)}</td><td class="px-3 text-slate-300">${esc(c.location)}, ${esc(c.city)}</td><td class="px-3 text-slate-400 whitespace-nowrap">${fd(c.created_at)}</td><td class="px-3 text-slate-300 whitespace-nowrap">${esc(c.officer||'—')}</td><td class="px-3">${badge(c.status)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="p-10 text-center text-slate-500">No records match. Adjust the filters or file a new complaint.</div>';
+const kpi=(l,v,i,c)=>`<div class="glass p-5 anim"><div class="flex justify-between"><span class="text-xs text-slate-400">${l}</span><i data-lucide="${i}" class="w-5 h-5 ${c}"></i></div><div class="text-4xl font-extrabold mt-3 mono">${v}</div></div>`;
+const head=(t,s,x='')=>`<div class="flex flex-wrap items-end justify-between gap-3 mb-6"><div><h1 class="text-3xl font-extrabold">${t}</h1><p class="text-slate-700 text-sm">${s}</p></div><div class="flex gap-2">${x}</div></div>`;
+function charts(a){CH.forEach(c=>c.destroy());CH=[];Chart.defaults.color='#475569';Chart.defaults.borderColor='#c7d2fe';
+ const P=['#22d3ee','#a855f7','#ec4899','#f59e0b','#10b981','#38bdf8','#f43f5e','#818cf8'],SC={Submitted:'#f59e0b',Verified:'#fbbf24','Under Investigation':'#38bdf8','Action Taken':'#22d3ee',Closed:'#10b981',Rejected:'#f43f5e'};
+ const mk=(id,type,L,D,col)=>$('#'+id)&&CH.push(new Chart($('#'+id),{type,data:{labels:L,datasets:[{data:D,backgroundColor:type==='line'?'#22d3ee22':col,borderColor:type==='line'?'#22d3ee':'#ffffff',borderWidth:type==='line'?2:3,fill:true,tension:.4,pointBackgroundColor:'#22d3ee',borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut',position:'bottom'}}}}));
+ mk('c1','bar',a.category.map(x=>x.k),a.category.map(x=>x.n),P);mk('c2','doughnut',a.status.map(x=>x.k),a.status.map(x=>x.n),a.status.map(x=>SC[x.k]));mk('c3','line',a.monthly.map(x=>x.k),a.monthly.map(x=>x.n))}
+const cbox=(id,t,c='')=>`<div class="glass p-5 ${c}"><h3 class="font-bold mb-4">${t}</h3><div class="h-64"><canvas id="${id}"></canvas></div></div>`;
+function csv(r){const L=[['Complaint ID','Type','Location','City','Incident','Status','Priority','Officer','Filed'],...r.map(c=>[c.cid,c.crime_type,c.location,c.city,c.incident_at,c.status,c.priority,c.officer||'',c.created_at])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.map(l=>l.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download='crms-report.csv';a.click()}
+function pdf(r){const d=new jspdf.jsPDF();d.setFontSize(18);d.text('CRMS Complaint Summary Report',14,16);d.setFontSize(9);d.text('Generated '+new Date().toLocaleString('en-IN')+' · '+r.length+' records',14,22);
+ const cnt=k=>Object.entries(r.reduce((m,c)=>(m[c[k]]=(m[c[k]]||0)+1,m),{}));
+ d.autoTable({startY:28,head:[['Category','Count']],body:cnt('crime_type'),headStyles:{fillColor:[15,23,42]},tableWidth:85});
+ d.autoTable({startY:d.lastAutoTable.finalY+6,head:[['Status','Count']],body:cnt('status'),headStyles:{fillColor:[15,23,42]},tableWidth:85});
+ d.autoTable({startY:d.lastAutoTable.finalY+6,head:[['ID','Type','Location','Status','Filed']],body:r.map(c=>[c.cid,c.crime_type,c.location+', '+c.city,c.status,fd(c.created_at)]),headStyles:{fillColor:[15,23,42]},styles:{fontSize:8}});d.save('crms-report.pdf')}
+
+/* ---------- case drawer ---------- */
+async function openCase(cid){try{const c=await api('/complaints/'+cid),adm=U.role==='admin',staff=U.role!=='citizen',offs=adm?await api('/officers'):[];
+ modal(`<div class="mono text-cyan-300 text-sm">${c.cid}</div><h2 class="text-2xl font-extrabold">${esc(c.crime_type)} ${c.priority==='urgent'?'<span class="text-xs ml-2 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 align-middle">Urgent</span>':''}</h2><div class="my-3">${badge(c.status)}</div>
+ <div class="grid grid-cols-2 gap-3 text-sm mb-4">${[['Location',c.location+', '+c.city],['Police station',c.police_station||'Nearest jurisdiction'],['Incident time',fd(c.incident_at)],['Filed by',c.citizen_name],['Officer',c.officer||'Unassigned']].map(([a,b])=>`<div class="bg-white/5 rounded-xl p-3"><div class="text-[11px] text-slate-400">${a}</div>${esc(b)}</div>`).join('')}</div>
+ <p class="text-sm text-slate-300 mb-4">${esc(c.description)}</p>${c.evidence?`<a class="ghost mb-4" target="_blank" href="/uploads/${encodeURIComponent(c.evidence)}"><i data-lucide="paperclip" class="w-4 h-4"></i>View evidence</a>`:''}
+ <div class="my-6">${stepper(c.status)}</div><h3 class="font-bold mb-3">Timeline</h3>${tl(c.updates)}
+ ${staff?`<form id="uf" class="space-y-3 mt-4 border-t border-cyan-400/10 pt-5"><h3 class="font-bold">Update case</h3><select name="status" class="inp">${ALL.map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select>
+ <textarea name="note" class="inp" rows="2" placeholder="Investigation note or remark for the citizen"></textarea>
+ <label class="flex gap-2 text-sm items-center"><input type="checkbox" name="priority" ${c.priority==='urgent'?'checked':''}> Mark as urgent</label>
+ ${adm?`<div><label class="lbl">Assign officer</label><select name="assigned_to" class="inp"><option value="">Unassigned</option>${offs.map(o=>`<option value="${o.id}" ${o.id===c.assigned_to?'selected':''}>${esc(o.name)} · ${esc(o.station)}</option>`).join('')}</select></div>
+ <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Crime type</label><select name="crime_type" class="inp">${Object.keys(TY).map(t=>`<option ${t===c.crime_type?'selected':''}>${t}</option>`).join('')}</select></div><div><label class="lbl">Location</label><input name="location" class="inp" value="${esc(c.location)}"></div></div>`:''}
+ <div class="flex gap-3"><button class="btn">Save update</button>${adm?'<button type="button" id="del" class="ghost !text-rose-300 !border-rose-400/40">Delete record</button>':''}</div></form>`:''}`,1);
+ if(staff){$('#uf').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.priority=!!f.priority;if('assigned_to' in f)f.assigned_to=f.assigned_to?+f.assigned_to:null;
+  try{await api('/complaints/'+cid,{method:'PUT',body:f});toast('Case updated');shut();V[cur]().then(ic)}catch(x){toast(x.message,1)}};
+  if(adm)$('#del').onclick=async()=>{if(!confirm('Permanently delete '+cid+'?'))return;try{await api('/complaints/'+cid,{method:'DELETE'});toast('Record deleted');shut();V[cur]().then(ic)}catch(x){toast(x.message,1)}}}}
+ catch(e){toast(e.message,1)}}
+
+/* ---------- views ---------- */
+const V={};
+V.dashboard=async()=>{const[a,r]=await Promise.all([api('/analytics'),api('/complaints?limit=8')]);
+ $('#main').innerHTML=head(`Welcome back, ${esc(U.name.split(' ')[0])}`,U.role==='citizen'?'Your complaints at a glance':U.role==='officer'?'Your queue and the latest reports':'Platform-wide overview')+
+ `<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">${kpi('Total',a.total,'folder','text-cyan-300')+kpi('Pending',a.pending,'clock','text-amber-300')+kpi('Investigating',a.investigating,'search','text-sky-300')+kpi('Resolved',a.closed,'circle-check','text-emerald-300')+kpi('Urgent',a.urgent,'siren','text-rose-400')}</div>
+ <div class="grid lg:grid-cols-3 gap-4 mb-6">${cbox('c1','By crime category','lg:col-span-2')+cbox('c2','Status distribution')}</div><div class="glass p-3"><h3 class="font-bold p-3">Latest complaints</h3>${table(r)}</div>`;
+ const b=a;charts(b)};
+V.records=async()=>{const st=U.role==='citizen';
+ $('#main').innerHTML=head(st?'My complaints':'Case records','Search, filter and manage every record',`<button id="ec" class="ghost">CSV</button><button id="ep" class="ghost">PDF</button>`)+
+ `<form id="f" class="glass p-4 grid sm:grid-cols-2 lg:grid-cols-6 gap-3 mb-4"><input name="q" class="inp lg:col-span-2" placeholder="Search ID, citizen name or description"><select name="category" class="inp"><option value="">All categories</option>${Object.keys(TY).map(t=>`<option>${t}</option>`).join('')}</select><select name="status" class="inp"><option value="">All statuses</option>${ALL.map(t=>`<option>${t}</option>`).join('')}</select><input name="location" class="inp" placeholder="Location / city"><input name="from" type="date" class="inp"><input name="to" type="date" class="inp">${U.role==='officer'?'<label class="flex gap-2 items-center text-sm"><input type="checkbox" name="mine" value="1"> Assigned to me</label>':''}</form><div id="tb" class="glass p-3"></div>`;
+ const load=async()=>{const p=new URLSearchParams([...new FormData($('#f'))].filter(x=>x[1]));ROWS=await api('/complaints?'+p);$('#tb').innerHTML=table(ROWS)};
+ let t;$('#f').oninput=()=>{clearTimeout(t);t=setTimeout(load,250)};$('#f').onchange=load;$('#f').onsubmit=e=>e.preventDefault();$('#ec').onclick=()=>csv(ROWS);$('#ep').onclick=()=>pdf(ROWS);await load()};
+V.new=async()=>{let s=0;const L=['Crime type','Incident details','Evidence & submit'];
+ $('#main').innerHTML=head(U.role==='admin'?'New record':'File a complaint','Three short steps. Your case ID is issued instantly.')+
+ `<form id="nf" class="glass p-6 max-w-3xl"><div class="flex gap-2 mb-6">${L.map((l,i)=>`<div class="flex-1"><div id="b${i}" class="h-1.5 rounded bg-slate-700"></div><div class="text-xs mt-2 text-slate-400">${l}</div></div>`).join('')}</div>
+ <div id="s0" class="grid grid-cols-2 sm:grid-cols-4 gap-3">${Object.entries(TY).map(([t,i],k)=>`<label class="cursor-pointer"><input type="radio" name="crime_type" value="${t}" class="sr-only" ${k?'':'required'}><div class="border border-slate-700 rounded-xl p-4 text-center transition h-full"><i data-lucide="${i}" class="mx-auto mb-2 text-cyan-300"></i><span class="text-sm">${t}</span></div></label>`).join('')}</div>
+ <div id="s1" class="hidden grid sm:grid-cols-2 gap-4"><div><label class="lbl">Date & time of incident</label><input name="incident_at" type="datetime-local" class="inp" required max="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"></div><div><label class="lbl">City</label><input name="city" class="inp" required placeholder="e.g. Pune"></div><div><label class="lbl">Location / landmark</label><input name="location" class="inp" required placeholder="Street, area or landmark"></div><div><label class="lbl">Police station (optional)</label><input name="police_station" class="inp" placeholder="e.g. Kothrud Police Station"></div><div class="sm:col-span-2"><label class="lbl">Detailed description</label><textarea name="description" rows="5" class="inp" required minlength="20" placeholder="What happened, who was involved, anything that helps identify them (min 20 characters)"></textarea></div></div>
+ <div id="s2" class="hidden space-y-4"><div><label class="lbl">Evidence (photo, PDF or screenshot, up to 8 MB — optional)</label><input name="evidence" type="file" class="inp" accept="image/*,.pdf"></div><label class="flex gap-2 items-center text-sm"><input type="checkbox" name="urgent" value="1"> This is urgent (someone is at risk)</label></div>
+ <div class="flex justify-between mt-8"><button type="button" id="pv" class="ghost">Back</button><button type="button" id="nx" class="btn">Continue</button></div></form>`;
+ const show=()=>{[0,1,2].forEach(i=>{$('#s'+i).classList.toggle('hidden',i!==s);$('#b'+i).className='h-1.5 rounded '+(i<=s?'bg-cyan-400 shadow-[0_0_10px_#22d3ee]':'bg-slate-700')});$('#pv').style.visibility=s?'visible':'hidden';$('#nx').textContent=s===2?'Submit complaint':'Continue'};
+ $('#pv').onclick=()=>{s--;show()};
+ $('#nx').onclick=async()=>{const ok=[...document.querySelectorAll('#s'+s+' [required]')].every(i=>i.reportValidity());if(!ok)return;if(s<2){s++;return show()}
+  try{const r=await api('/complaints',{method:'POST',body:new FormData($('#nf'))});modal(`<div id="receipt" class="text-center"><div class="w-16 h-16 mx-auto rounded-full grid place-items-center bg-emerald-400/10 border border-emerald-400/40 text-emerald-300 mb-4"><i data-lucide="check-check" class="w-8 h-8"></i></div><div class="mono text-[11px] uppercase tracking-widest text-slate-400">Official Complaint Receipt</div><h2 class="text-2xl font-extrabold mt-1">Complaint Registered</h2><div class="mono text-3xl neon my-3">${r.cid}</div><div class="text-left bg-white/5 rounded-xl p-4 text-sm space-y-1.5 my-4 border border-white/10"><div><span class="text-slate-400">Complainant:</span> <b>${esc(r.citizen_name)}</b></div><div><span class="text-slate-400">Category:</span> <b>${esc(r.crime_type)}</b></div><div><span class="text-slate-400">Location:</span> ${esc(r.location)}, ${esc(r.city)}</div>${r.police_station?`<div><span class="text-slate-400">Police Station:</span> ${esc(r.police_station)}</div>`:''}<div><span class="text-slate-400">Incident Time:</span> ${fd(r.incident_at)}</div><div><span class="text-slate-400">Filed On:</span> ${fd(r.created_at)}</div></div><p class="text-xs text-slate-400">Keep this ID. Anyone with it can follow the progress from the Track page.</p><div class="flex flex-wrap gap-3 justify-center mt-6 no-print"><button id="cp" class="ghost">Copy ID</button><button id="pr" class="ghost"><i data-lucide="printer" class="w-4 h-4"></i>Print Receipt</button><a class="btn" href="#/track/${r.cid}">Track now</a></div></div>`);$('#cp').onclick=()=>{navigator.clipboard.writeText(r.cid);toast('ID copied')};$('#pr').onclick=()=>window.print();V.new()}catch(e){toast(e.message,1)}};show()};
+V.users=async()=>{const[o,c]=await Promise.all([api('/users?role=officer'),api('/users?role=citizen')]);
+ const tb=(r,off)=>`<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-slate-400"><tr><th class="p-3">Name</th><th>Email</th>${off?'<th>Badge</th><th>Station</th><th>Rank</th>':'<th>Joined</th>'}<th>Status</th><th></th></tr></thead><tbody>${r.map(u=>`<tr class="border-t border-white/5"><td class="p-3 font-semibold">${esc(u.name)}</td><td class="text-slate-300">${esc(u.email)}</td>${off?`<td class="mono text-cyan-300">${esc(u.badge)}</td><td>${esc(u.station)}</td><td>${esc(u.rank_name)}</td>`:`<td class="text-slate-400">${fd(u.created_at)}</td>`}<td><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${u.active?'bg-emerald-400/15 text-emerald-300':'bg-rose-400/15 text-rose-300'}">${u.active?'Active':'Inactive'}</span></td><td class="flex gap-1.5 py-2"><button data-tog="${u.id}" class="ghost !py-1 !px-2 text-xs" title="${u.active?'Deactivate':'Activate'}">${u.active?'Deactivate':'Activate'}</button><button data-u="${u.id}" class="ghost !py-1 !px-2 !text-rose-300 !border-rose-400/30"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+ $('#main').innerHTML=head('Users & officers','Manage accounts and station staff','<button id="ao" class="btn"><i data-lucide="user-plus" class="w-4 h-4"></i>Add officer</button>')+`<div class="glass p-3 mb-6"><h3 class="font-bold p-3">Police officers (${o.length})</h3>${tb(o,1)}</div><div class="glass p-3"><h3 class="font-bold p-3">Citizens (${c.length})</h3>${tb(c,0)}</div>`;
+ $('#main').onclick=async e=>{const tg=e.target.closest('[data-tog]');if(tg){try{const r=await api('/users/'+tg.dataset.tog+'/toggle',{method:'PATCH'});toast(r.active?'Account activated':'Account deactivated');V.users().then(ic)}catch(x){toast(x.message,1)}return}const b=e.target.closest('[data-u]');if(!b)return;if(!confirm('Delete this account?'))return;try{await api('/users/'+b.dataset.u,{method:'DELETE'});toast('Account deleted');V.users().then(ic)}catch(x){toast(x.message,1)}};
+ $('#ao').onclick=()=>{modal(`<h2 class="text-xl font-extrabold mb-4">Create officer account</h2><form id="of" class="space-y-3">${[['name','Full name'],['email','Email','email'],['password','Temporary password (8+)','password'],['badge','Badge ID'],['station','Police station']].map(([n,l,t])=>`<div><label class="lbl">${l}</label><input name="${n}" type="${t||'text'}" class="inp" required></div>`).join('')}<div><label class="lbl">Rank</label><select name="rank" class="inp">${['Constable','Head Constable','Sub-Inspector','Inspector','ACP','DCP'].map(r=>`<option>${r}</option>`).join('')}</select></div><button class="btn w-full">Create officer</button></form>`);
+  $('#of').onsubmit=async e=>{e.preventDefault();try{await api('/users',{method:'POST',body:Object.fromEntries(new FormData(e.target))});toast('Officer created');shut();V.users().then(ic)}catch(x){toast(x.message,1)}}}};
+V.logs=async()=>{const r=await api('/logs');$('#main').innerHTML=head('Activity logs','The latest 200 system events')+`<div class="glass p-3 overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-slate-400"><tr><th class="p-3">Time</th><th>Actor</th><th>Action</th></tr></thead><tbody>${r.map(l=>`<tr class="border-t border-white/5"><td class="p-3 mono text-slate-400 whitespace-nowrap">${fd(l.created_at)}</td><td class="text-cyan-300">${esc(l.actor)}</td><td>${esc(l.action)}</td></tr>`).join('')}</tbody></table></div>`};
+V.reports=async()=>{const[a,r]=await Promise.all([api('/analytics'),api('/complaints?limit=1000')]);
+ $('#main').innerHTML=head('Reports & analytics',`${a.total} complaints analysed`,'<button id="ec" class="btn">Export CSV</button><button id="ep" class="btn">Export PDF</button>')+`<div class="grid lg:grid-cols-2 gap-4">${cbox('c1','Complaints by category')+cbox('c2','Case status distribution')+cbox('c3','Monthly incident trend','lg:col-span-2')}</div>`;
+ $('#ec').onclick=()=>csv(r);$('#ep').onclick=()=>pdf(r);charts(a)};
+route();
+</script></body></html>

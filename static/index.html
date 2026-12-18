@@ -8,40 +8,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <style>
-body{background:#cfd8fb;color:#0F172A;font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
-body:before{content:'';position:fixed;inset:-24px;z-index:-1;background:#cfd8fb url(bg.jpg) center/cover no-repeat;filter:blur(7px)}
-body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.06) 60%,rgba(99,102,241,.12))}
+body{background:#050816;color:#e2e8f0;font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:#050816 url(bg.jpg) center/cover no-repeat}
+body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,rgba(5,8,22,.5),rgba(5,8,22,.12) 75%,transparent)}
+aside,header{color:#e2e8f0}
 *{scrollbar-width:thin;scrollbar-color:#22d3ee44 transparent}
 .mono{font-family:'JetBrains Mono',monospace}
-.glass{background:rgba(255,255,255,.58);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.75);border-radius:16px;box-shadow:0 10px 40px rgba(99,102,241,.18)}
-.neon{background:linear-gradient(90deg,#4338ca,#9333ea,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn{background:linear-gradient(90deg,#4f46e5,#9333ea);color:#fff;font-weight:700;padding:.65rem 1.2rem;border-radius:12px;box-shadow:0 6px 22px rgba(79,70,229,.4);transition:.2s;display:inline-flex;gap:.5rem;align-items:center;justify-content:center}
-.btn:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(147,51,234,.6)}
-.ghost{border:1px solid #4f46e599;color:#312e81;background:#ffffff77;padding:.6rem 1.1rem;border-radius:12px;display:inline-flex;gap:.5rem;align-items:center;justify-content:center;transition:.2s;font-weight:600;font-size:.875rem}
-.ghost:hover{background:#ffffffaa;box-shadow:0 0 18px #22d3ee33}
-.inp{width:100%;background:rgba(255,255,255,.8);border:1px solid #c7d2fe;border-radius:12px;padding:.65rem .9rem;color:#1e1b4b;outline:0;font-size:.9rem}.inp::placeholder{color:#64748b}
+.glass{color:#e2e8f0;background:rgba(10,15,45,.66);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(139,92,246,.38);border-radius:16px;box-shadow:0 0 36px rgba(99,102,241,.2),inset 0 0 0 1px rgba(34,211,238,.06)}
+.neon{background:linear-gradient(90deg,#22d3ee,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:linear-gradient(90deg,#06b6d4,#8b5cf6);color:#fff;font-weight:700;padding:.65rem 1.2rem;border-radius:12px;box-shadow:0 0 24px rgba(34,211,238,.4);transition:.2s;display:inline-flex;gap:.5rem;align-items:center;justify-content:center}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 36px rgba(168,85,247,.7)}
+.ghost{border:1px solid #22d3ee55;color:#67e8f9;background:#0b122aaa;padding:.6rem 1.1rem;border-radius:12px;display:inline-flex;gap:.5rem;align-items:center;justify-content:center;transition:.2s;font-weight:600;font-size:.875rem}
+.ghost:hover{background:#22d3ee22;box-shadow:0 0 18px #22d3ee33}
+.inp{width:100%;background:rgba(8,12,34,.85);border:1px solid #3b3f8f;border-radius:12px;padding:.65rem .9rem;color:#e2e8f0;outline:0;font-size:.9rem}.inp::placeholder{color:#64748b}
 .inp:focus{border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee22}
-select.inp option{background:#fff;color:#1e1b4b}
-.lbl{display:block;font-size:.75rem;color:#475569;margin:0 0 .35rem}
-.float{animation:fl 5s ease-in-out infinite;filter:drop-shadow(0 28px 34px rgba(79,70,229,.35))}@keyframes fl{50%{transform:translateY(-16px)}}
+select.inp option{background:#0b1026;color:#e2e8f0}
+.lbl{display:block;font-size:.75rem;color:#a5b4fc;margin:0 0 .35rem}
+.float{animation:fl 5s ease-in-out infinite;filter:drop-shadow(0 28px 34px rgba(168,85,247,.5))}@keyframes fl{50%{transform:translateY(-16px)}}
 .anim{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(10px)}}
 .glitch{animation:gl 4s infinite}@keyframes gl{0%,92%,100%{text-shadow:none}94%{text-shadow:-3px 0 #ec4899,3px 0 #22d3ee}96%{text-shadow:3px 0 #ec4899,-3px 0 #22d3ee}}
 input[type=radio]:checked+div{border-color:#22d3ee;background:#22d3ee15;box-shadow:0 0 20px #22d3ee33}
-:is(.glass,aside,header){color:#1e1b4b}
-:is(.glass,aside,header) :is(.text-slate-200,.text-slate-300,.text-slate-400,.text-slate-500){color:#475569}
-:is(.glass,aside,header) :is(.text-white){color:#1e1b4b}
-:is(.glass,aside,header) :is(.text-cyan-200,.text-cyan-300){color:#4338ca}
-:is(.glass,aside,header) :is(.text-emerald-300){color:#047857}
-:is(.glass,aside,header) :is(.text-amber-300){color:#b45309}
-:is(.glass,aside,header) :is(.text-sky-300){color:#0369a1}
-:is(.glass,aside,header) :is(.text-rose-300){color:#be123c}
-:is(.glass,aside,header) :is(.text-rose-400){color:#e11d48}
-:is(.glass,aside,header) :is(.text-violet-300){color:#6d28d9}
-:is(.glass,aside,header) :is(.text-fuchsia-300){color:#a21caf}
-:is(.glass,aside,header) :is(.text-emerald-200){color:#047857}
-.bg-white\/5{background:rgba(99,102,241,.09)}.border-white\/5{border-color:rgba(99,102,241,.16)}.bg-slate-800,.bg-slate-700{background:#c7d2fe}.border-slate-700{border-color:#a5b4fc}.bg-cyan-400\/10{background:rgba(99,102,241,.14)}
-.\!text-rose-300{color:#be123c!important}.\!border-rose-400\/40{border-color:#fb7185aa!important}
-aside a.hover\:text-white:hover{color:#1e1b4b}aside a.hover\:bg-white\/5:hover{background:rgba(99,102,241,.1)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:fixed;inset:0;background:#fff;color:#0f172a;padding:2rem;box-shadow:none;border:none}.no-print{display:none!important}}
 </style></head>
@@ -57,7 +43,7 @@ const fd=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'
 let U=JSON.parse(localStorage.u||'null'),T=localStorage.t||'',cur='dashboard',CH=[],ROWS=[];
 const api=async(p,o={})=>{const h={};if(T)h.Authorization='Bearer '+T;if(o.body&&!(o.body instanceof FormData)){h['Content-Type']='application/json';o.body=JSON.stringify(o.body)}
  const r=await fetch('/api'+p,{...o,headers:h});const j=await r.json().catch(()=>({}));if(r.status===401&&T){logout(true)}if(!r.ok)throw new Error(j.error||'Request failed');return j};
-const toast=(m,e)=>{const d=document.createElement('div');d.className=`anim fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-xl text-sm font-semibold border backdrop-blur ${e?'bg-rose-100 border-rose-300 text-rose-800':'bg-emerald-100 border-emerald-300 text-emerald-800'}`;d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3400)};
+const toast=(m,e)=>{const d=document.createElement('div');d.className=`anim fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-xl text-sm font-semibold border backdrop-blur ${e?'bg-rose-500/20 border-rose-400/50 text-rose-100':'bg-emerald-500/20 border-emerald-400/50 text-emerald-100'}`;d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3400)};
 const logout=s=>{localStorage.clear();U=null;T='';location.hash='#/login';if(!s)toast('Signed out')};
 const ic=()=>lucide.createIcons();
 const stepper=s=>{const i=ST.indexOf(s);return s==='Rejected'?'<div class="text-rose-300 text-sm font-semibold border border-rose-400/30 bg-rose-400/10 rounded-xl p-3 text-center">This complaint was rejected after verification</div>':
@@ -74,20 +60,20 @@ addEventListener('hashchange',route);
 async function landing(){const go=U?'#/app/new':'#/login';
  root.innerHTML=`<nav class="relative z-10 flex items-center justify-between px-5 lg:px-12 h-20"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-cyan-400 to-fuchsia-500"><i data-lucide="shield-half" class="text-slate-900"></i></div><b class="text-lg">CRMS</b></div>
  <div class="flex gap-3">${U?'<a class="btn" href="#/app/dashboard">Open console</a>':'<a class="ghost" href="#/login">Sign in</a><a class="btn hidden sm:inline-flex" href="#/signup">Create account</a>'}</div></nav>
- <section class="relative z-10 px-5 lg:px-12 pt-8 pb-20 max-w-6xl mx-auto anim"><div class="grid lg:grid-cols-2 gap-6 items-center"><div><div class="mono text-xs text-indigo-800 mb-5 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>National citizen-to-police reporting network · online</div>
+ <section class="relative z-10 px-5 lg:px-12 pt-8 pb-20 max-w-6xl mx-auto anim"><div class="grid lg:grid-cols-2 gap-6 items-center"><div><div class="mono text-xs text-cyan-300 mb-5 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>National citizen-to-police reporting network · online</div>
  <h1 class="glitch text-5xl sm:text-7xl font-extrabold leading-[1.02] tracking-tight">Report a crime.<br><span class="neon">Watch it move.</span></h1>
- <p class="text-slate-700 text-lg max-w-2xl mt-6">File a complaint in under three minutes, get a unique case ID, and follow every verification, investigation and action step in real time.</p>
+ <p class="text-slate-300 text-lg max-w-2xl mt-6">File a complaint in under three minutes, get a unique case ID, and follow every verification, investigation and action step in real time.</p>
  <div class="flex flex-wrap gap-3 mt-8"><a class="btn text-base" href="${go}"><i data-lucide="file-plus-2"></i>File a complaint</a><a class="ghost text-base" href="#/track">Track a complaint</a></div>
  <form id="tf" class="glass mt-10 p-3 flex flex-col sm:flex-row gap-3 max-w-2xl"><div class="flex-1 relative"><i data-lucide="radar" class="absolute left-3 top-3 w-5 h-5 text-cyan-300"></i><input id="tid" class="inp !pl-11 mono" placeholder="Enter complaint ID, e.g. CRMS-2026-1042" required></div><button class="btn">Track now</button></form></div><img src="sticker.webp" alt="CRMS case tracking illustration" class="float w-full max-w-xl mx-auto"></div>
  <div id="st" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-14"></div>
  <h2 class="text-3xl font-extrabold mt-20 mb-8">From report to resolution</h2>
  <div class="grid md:grid-cols-4 gap-4">${[['file-pen-line','Submit','Describe the incident and attach evidence.'],['badge-check','Verify','An officer confirms details with you.'],['search-check','Investigate','Assigned officer works the case and logs every step.'],['flag','Close','Action is taken and the outcome is recorded.']].map(([i,t,d],k)=>`<div class="glass p-5"><div class="flex items-center gap-3 mb-3"><i data-lucide="${i}" class="text-cyan-300"></i><b>${k+1}. ${t}</b></div><p class="text-sm text-slate-400">${d}</p></div>`).join('')}</div>
- <footer class="mt-20 text-xs text-slate-700 mono">Emergency? Dial 112. CRMS is for non-emergency and post-incident reporting.</footer></section>`;
+ <footer class="mt-20 text-xs text-slate-400 mono">Emergency? Dial 112. CRMS is for non-emergency and post-incident reporting.</footer></section>`;
  $('#tf').onsubmit=e=>{e.preventDefault();location.hash='#/track/'+$('#tid').value.trim()};ic();
  try{const s=await api('/public/stats');$('#st').innerHTML=[['Complaints filed',s.total,'text-cyan-300'],['Cases closed',s.closed,'text-emerald-300'],['Active officers',s.officers,'text-violet-300'],['Cities covered',s.cities,'text-fuchsia-300']].map(([l,v,c])=>`<div class="glass p-5"><div class="text-4xl font-extrabold mono ${c}">${v}</div><div class="text-xs text-slate-400 mt-1">${l}</div></div>`).join('')}catch{}}
 
 /* ---------- track ---------- */
-async function trackPage(id){root.innerHTML=`<div class="relative z-10 max-w-3xl mx-auto p-5 pt-10 anim"><a href="#/" class="ghost mb-8"><i data-lucide="arrow-left" class="w-4 h-4"></i>Home</a><h1 class="text-4xl font-extrabold mb-2">Track a <span class="neon">complaint</span></h1><p class="text-slate-700 mb-6">Enter the ID from your receipt to see its current stage.</p>
+async function trackPage(id){root.innerHTML=`<div class="relative z-10 max-w-3xl mx-auto p-5 pt-10 anim"><a href="#/" class="ghost mb-8"><i data-lucide="arrow-left" class="w-4 h-4"></i>Home</a><h1 class="text-4xl font-extrabold mb-2">Track a <span class="neon">complaint</span></h1><p class="text-slate-300 mb-6">Enter the ID from your receipt to see its current stage.</p>
  <form id="tf" class="flex gap-3 mb-8"><input id="tid" class="inp mono" value="${esc(id||'')}" placeholder="CRMS-2026-1042" required><button class="btn">Track</button></form><div id="tr"></div></div>`;
  $('#tf').onsubmit=e=>{e.preventDefault();location.hash='#/track/'+$('#tid').value.trim()};ic();if(!id)return;
  try{const c=await api('/track/'+encodeURIComponent(id));$('#tr').innerHTML=`<div class="glass p-6 anim"><div class="flex flex-wrap justify-between gap-3 mb-6"><div><div class="mono text-cyan-300">${c.cid}</div><div class="text-2xl font-extrabold">${esc(c.crime_type)}</div><div class="text-sm text-slate-400">${esc(c.location)}, ${esc(c.city)} · filed ${fd(c.created_at)}</div></div><div class="text-right">${badge(c.status)}<div class="text-xs text-slate-400 mt-2">Officer: ${esc(c.officer||'Awaiting assignment')}</div></div></div>${stepper(c.status)}<h3 class="font-bold mt-8 mb-4">Officer remarks</h3>${tl(c.updates)}</div>`}
@@ -95,7 +81,7 @@ async function trackPage(id){root.innerHTML=`<div class="relative z-10 max-w-3xl
 
 /* ---------- auth ---------- */
 function auth(su){const demo=[['Citizen','citizen@crms.in','Citizen@123','user'],['Officer','officer@crms.in','Officer@123','shield'],['Admin','admin@crms.in','Admin@123','crown']];
- root.innerHTML=`<div class="relative z-10 min-h-screen grid lg:grid-cols-2"><div class="hidden lg:flex flex-col justify-center p-16"><a href="#/" class="ghost self-start mb-10"><i data-lucide="arrow-left" class="w-4 h-4"></i>Home</a><h1 class="glitch text-6xl font-extrabold leading-tight">Secure.<br><span class="neon">Accountable.</span><br>Traceable.</h1><p class="text-slate-700 mt-6 max-w-md">Every action on every case is time-stamped and logged. Role-based access keeps citizen data visible only to the people who need it.</p><img src="sticker.webp" alt="" class="float w-full max-w-md mt-8"></div>
+ root.innerHTML=`<div class="relative z-10 min-h-screen grid lg:grid-cols-2"><div class="hidden lg:flex flex-col justify-center p-16"><a href="#/" class="ghost self-start mb-10"><i data-lucide="arrow-left" class="w-4 h-4"></i>Home</a><h1 class="glitch text-6xl font-extrabold leading-tight">Secure.<br><span class="neon">Accountable.</span><br>Traceable.</h1><p class="text-slate-300 mt-6 max-w-md">Every action on every case is time-stamped and logged. Role-based access keeps citizen data visible only to the people who need it.</p><img src="sticker.webp" alt="" class="float w-full max-w-md mt-8"></div>
  <div class="flex items-center justify-center p-5"><div class="glass p-8 w-full max-w-md anim"><h2 class="text-2xl font-extrabold mb-6">${su?'Create your account':'Sign in to CRMS'}</h2>
  <form id="af" class="space-y-4">${su?'<div><label class="lbl">Full name</label><input name="name" class="inp" required></div>':''}<div><label class="lbl">Email</label><input name="email" type="email" class="inp" required></div><div><label class="lbl">Password${su?' (min 8 characters)':''}</label><input name="password" type="password" minlength="${su?8:1}" class="inp" required></div><button class="btn w-full">${su?'Create account':'Sign in'}</button></form>
  <p class="text-sm text-slate-400 mt-4 text-center">${su?'Already registered? <a class="text-cyan-300" href="#/login">Sign in</a>':'New here? <a class="text-cyan-300" href="#/signup">Create an account</a>'}</p>
@@ -110,10 +96,10 @@ const NAV={citizen:[D,N,['records','folder-open','My Complaints']],officer:[D,R,
 const modal=(h,side)=>{$('#md').innerHTML=`<div id="ov" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex ${side?'justify-end':'items-center justify-center p-4'}"><div class="glass anim ${side?'w-full max-w-xl h-full overflow-y-auto !rounded-none':'w-full max-w-lg max-h-[90vh] overflow-y-auto'} p-6 relative"><button id="x" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i data-lucide="x"></i></button>${h}</div></div>`;$('#ov').onclick=e=>{if(e.target.id==='ov')shut()};$('#x').onclick=shut;ic()};
 const shut=()=>{$('#md').innerHTML=''};
 function shell(v){const n=NAV[U.role];if(!V[v]||!n.some(x=>x[0]===v))v='dashboard';cur=v;
- root.innerHTML=`<aside id="sb" class="fixed inset-y-0 left-0 w-64 z-40 bg-white/55 backdrop-blur-xl border-r border-white/70 -translate-x-full lg:translate-x-0 transition p-5 flex flex-col"><a href="#/" class="flex items-center gap-3 mb-8"><div class="w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-cyan-400 to-fuchsia-500"><i data-lucide="shield-half" class="text-slate-900"></i></div><div><b class="block leading-none">CRMS</b><span class="text-[10px] mono text-cyan-300">cyber command</span></div></a>
+ root.innerHTML=`<aside id="sb" class="fixed inset-y-0 left-0 w-64 z-40 bg-[#0b1026]/80 backdrop-blur-xl border-r border-violet-400/25 -translate-x-full lg:translate-x-0 transition p-5 flex flex-col"><a href="#/" class="flex items-center gap-3 mb-8"><div class="w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-cyan-400 to-fuchsia-500"><i data-lucide="shield-half" class="text-slate-900"></i></div><div><b class="block leading-none">CRMS</b><span class="text-[10px] mono text-cyan-300">cyber command</span></div></a>
  <nav class="space-y-1 flex-1">${n.map(([k,i,l])=>`<a href="#/app/${k}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm border ${k===v?'bg-cyan-400/10 text-cyan-300 border-cyan-400/30 shadow-[0_0_18px_#22d3ee22]':'text-slate-400 hover:text-white hover:bg-white/5 border-transparent'}"><i data-lucide="${i}" class="w-4 h-4"></i>${l}</a>`).join('')}<a href="#/track" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"><i data-lucide="radar" class="w-4 h-4"></i>Track by ID</a></nav>
  <div class="mono text-[10px] text-slate-500">v1.0 · all actions are logged</div></aside>
- <div class="lg:ml-64 relative z-10"><header class="sticky top-0 z-30 flex items-center gap-3 px-4 lg:px-8 h-16 bg-white/55 backdrop-blur-xl border-b border-white/70"><button id="mb" class="lg:hidden ghost !p-2"><i data-lucide="menu"></i></button><div class="mono text-xs text-slate-400 hidden sm:block">// ${U.role} console</div><div class="flex-1"></div>
+ <div class="lg:ml-64 relative z-10"><header class="sticky top-0 z-30 flex items-center gap-3 px-4 lg:px-8 h-16 bg-[#0b1026]/80 backdrop-blur-xl border-b border-violet-400/25"><button id="mb" class="lg:hidden ghost !p-2"><i data-lucide="menu"></i></button><div class="mono text-xs text-slate-400 hidden sm:block">// ${U.role} console</div><div class="flex-1"></div>
  <button id="bell" class="ghost !p-2 relative"><i data-lucide="bell"></i><span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-fuchsia-500 animate-pulse"></span></button>
  <div class="text-right hidden sm:block"><div class="text-sm font-semibold">${esc(U.name)}</div><div class="text-[11px] text-cyan-300 capitalize">${U.role}${U.badge?' · '+esc(U.badge):''}</div></div><div class="w-9 h-9 rounded-full grid place-items-center bg-gradient-to-br from-cyan-400 to-violet-500 text-slate-900 font-bold">${esc(U.name[0])}</div><button id="lo" class="ghost !p-2" title="Sign out"><i data-lucide="log-out"></i></button></header>
  <main id="main" class="p-4 lg:p-8 max-w-7xl"></main></div><div id="md"></div>`;
@@ -126,10 +112,10 @@ function shell(v){const n=NAV[U.role];if(!V[v]||!n.some(x=>x[0]===v))v='dashboar
 /* ---------- shared widgets ---------- */
 const table=r=>r.length?`<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-slate-400"><tr>${['Case ID','Type','Location','Filed','Officer','Status'].map(h=>`<th class="py-3 px-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody>${r.map(c=>`<tr data-case="${c.cid}" class="border-t border-white/5 hover:bg-cyan-400/5 cursor-pointer"><td class="py-3 px-3 mono text-cyan-300 whitespace-nowrap">${c.priority==='urgent'&&!['Closed','Rejected'].includes(c.status)?'<span class="text-rose-400" title="Urgent">●</span> ':''}${c.cid}</td><td class="px-3">${esc(c.crime_type)}</td><td class="px-3 text-slate-300">${esc(c.location)}, ${esc(c.city)}</td><td class="px-3 text-slate-400 whitespace-nowrap">${fd(c.created_at)}</td><td class="px-3 text-slate-300 whitespace-nowrap">${esc(c.officer||'—')}</td><td class="px-3">${badge(c.status)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="p-10 text-center text-slate-500">No records match. Adjust the filters or file a new complaint.</div>';
 const kpi=(l,v,i,c)=>`<div class="glass p-5 anim"><div class="flex justify-between"><span class="text-xs text-slate-400">${l}</span><i data-lucide="${i}" class="w-5 h-5 ${c}"></i></div><div class="text-4xl font-extrabold mt-3 mono">${v}</div></div>`;
-const head=(t,s,x='')=>`<div class="flex flex-wrap items-end justify-between gap-3 mb-6"><div><h1 class="text-3xl font-extrabold">${t}</h1><p class="text-slate-700 text-sm">${s}</p></div><div class="flex gap-2">${x}</div></div>`;
-function charts(a){CH.forEach(c=>c.destroy());CH=[];Chart.defaults.color='#475569';Chart.defaults.borderColor='#c7d2fe';
+const head=(t,s,x='')=>`<div class="flex flex-wrap items-end justify-between gap-3 mb-6"><div><h1 class="text-3xl font-extrabold">${t}</h1><p class="text-slate-300 text-sm">${s}</p></div><div class="flex gap-2">${x}</div></div>`;
+function charts(a){CH.forEach(c=>c.destroy());CH=[];Chart.defaults.color='#a5b4fc';Chart.defaults.borderColor='#312e8155';
  const P=['#22d3ee','#a855f7','#ec4899','#f59e0b','#10b981','#38bdf8','#f43f5e','#818cf8'],SC={Submitted:'#f59e0b',Verified:'#fbbf24','Under Investigation':'#38bdf8','Action Taken':'#22d3ee',Closed:'#10b981',Rejected:'#f43f5e'};
- const mk=(id,type,L,D,col)=>$('#'+id)&&CH.push(new Chart($('#'+id),{type,data:{labels:L,datasets:[{data:D,backgroundColor:type==='line'?'#22d3ee22':col,borderColor:type==='line'?'#22d3ee':'#ffffff',borderWidth:type==='line'?2:3,fill:true,tension:.4,pointBackgroundColor:'#22d3ee',borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut',position:'bottom'}}}}));
+ const mk=(id,type,L,D,col)=>$('#'+id)&&CH.push(new Chart($('#'+id),{type,data:{labels:L,datasets:[{data:D,backgroundColor:type==='line'?'#22d3ee22':col,borderColor:type==='line'?'#22d3ee':'#0b1026',borderWidth:type==='line'?2:3,fill:true,tension:.4,pointBackgroundColor:'#22d3ee',borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut',position:'bottom'}}}}));
  mk('c1','bar',a.category.map(x=>x.k),a.category.map(x=>x.n),P);mk('c2','doughnut',a.status.map(x=>x.k),a.status.map(x=>x.n),a.status.map(x=>SC[x.k]));mk('c3','line',a.monthly.map(x=>x.k),a.monthly.map(x=>x.n))}
 const cbox=(id,t,c='')=>`<div class="glass p-5 ${c}"><h3 class="font-bold mb-4">${t}</h3><div class="h-64"><canvas id="${id}"></canvas></div></div>`;
 function csv(r){const L=[['Complaint ID','Type','Location','City','Incident','Status','Priority','Officer','Filed'],...r.map(c=>[c.cid,c.crime_type,c.location,c.city,c.incident_at,c.status,c.priority,c.officer||'',c.created_at])];
@@ -190,5 +176,40 @@ V.logs=async()=>{const r=await api('/logs');$('#main').innerHTML=head('Activity 
 V.reports=async()=>{const[a,r]=await Promise.all([api('/analytics'),api('/complaints?limit=1000')]);
  $('#main').innerHTML=head('Reports & analytics',`${a.total} complaints analysed`,'<button id="ec" class="btn">Export CSV</button><button id="ep" class="btn">Export PDF</button>')+`<div class="grid lg:grid-cols-2 gap-4">${cbox('c1','Complaints by category')+cbox('c2','Case status distribution')+cbox('c3','Monthly incident trend','lg:col-span-2')}</div>`;
  $('#ec').onclick=()=>csv(r);$('#ep').onclick=()=>pdf(r);charts(a)};
+/* ---------- CRMS Assistant (chatbot) ---------- */
+(()=>{const bot=document.createElement('div');document.body.append(bot);
+let open=false,M=[],busy=false;
+const lnk=(h,t)=>`<a class="underline text-cyan-300" href="${h}">${t}</a>`,go=()=>U?'#/app/new':'#/login';
+const KB=[
+[/^\s*(hi|hii|hello|hey|namaste)\b/i,()=>`Hi ${U?esc(U.name.split(' ')[0]):'there'}! I can help you file a complaint, track a case or explain how CRMS works. What do you need?`],
+[/emergency|danger|112|helpline|women|1091|attack(ed)? now/i,()=>`<b>If someone is in danger right now, call 112.</b> Women helpline: 1091. Cyber fraud helpline: 1930. CRMS is for reporting and tracking, so tick "urgent" on the form for time-critical cases.`],
+[/cyber|upi|phishing|scam|otp|hacked|online fraud/i,()=>`For cyber fraud, <b>call 1930 first</b> (National Cyber Crime Helpline) so the transaction can be flagged quickly, then file here with the date, amount, transaction ID and screenshots as evidence.<br><a href="${go()}" class="ghost !py-1.5 mt-2">File a cyber complaint</a>`],
+[/(file|register|lodge|submit|raise|make|new).*(complaint|crime|case|report)|how.*(complain|report)/i,()=>`Filing takes 3 short steps:<br>1. Choose the crime type<br>2. Add date, place and description<br>3. Attach evidence (optional) and submit<br>You get a case ID like <b>CRMS-2026-1042</b> instantly.<br><a href="${go()}" class="ghost !py-1.5 mt-2">${U?'Start now':'Sign in to start'}</a>`],
+[/evidence|upload|photo|screenshot|proof/i,()=>'You can attach one photo, screenshot or PDF (up to 8 MB) in step 3 of the complaint form. It is optional, but it helps officers verify faster.'],
+[/mean|explain|stages?\b|verified|investigat|action taken|rejected|closed/i,()=>'<b>Submitted</b>: received. <b>Verified</b>: an officer confirmed your details. <b>Under Investigation</b>: the case is being worked. <b>Action Taken</b>: steps have been taken. <b>Closed</b>: finished. <b>Rejected</b>: not enough details, so check the officer remark.'],
+[/track|status|progress|follow|where is/i,()=>'Paste your complaint ID here, like <b>CRMS-2026-1042</b>, and I will fetch its live stage.'],
+[/my (cases|complaints|reports)|open cases|pending|how many|summary/i,async()=>{if(!U)return `Please ${lnk('#/login','sign in')} first and I can show your summary.`;const a=await api('/analytics');return `You have <b>${a.total}</b> case${a.total==1?'':'s'}: ${a.pending} pending, ${a.investigating} in progress, ${a.closed} closed${a.urgent?`, <b>${a.urgent} urgent</b>`:''}. Open ${lnk('#/app/records',U.role==='citizen'?'My Complaints':'Case Records')} to see them.`}],
+[/how long|how many days|when will|take.*time|resolve/i,()=>'Timelines depend on the case. Urgent cases are shown first to officers. Your tracking page shows every update with a timestamp.'],
+[/assign|officer|admin|badge|station/i,()=>U&&U.role==='admin'?`As admin you can assign officers from any case, and add officers in ${lnk('#/app/users','Users & Officers')}.`:U&&U.role==='officer'?`Open ${lnk('#/app/records','Case Records')}, tick "Assigned to me", then open a case to verify it, add notes and change its status.`:'Officers verify and investigate cases. An admin assigns each case to an officer, and you can see who is handling yours on the tracking page.'],
+[/password|login|sign ?in|sign ?up|account/i,()=>`Citizens can ${lnk('#/signup','create an account')} with an email and a password of 8+ characters. Officer accounts are created by an admin.`],
+[/export|pdf|csv|analytics|chart|reports?$/i,()=>U&&U.role!=='citizen'?`Go to ${lnk('#/app/reports','Reports')} for charts, and use Export CSV or PDF at the top.`:'Reports and exports are available to officers and admins.'],
+[/privacy|secure|safe|data|anonymous/i,()=>'Your full complaint is visible only to you, the assigned officer and admins. Public tracking by ID shows just the stage, place and remarks, never your description or personal details.'],
+[/thank|thx|great|good bot/i,()=>'Happy to help! Anything else?']];
+const FALL=`I can help with filing, tracking, case stages, evidence, emergency numbers and cyber fraud. Try one of the buttons below, or paste a case ID.`;
+async function send(t){t=t.trim();if(!t||busy)return;M.push({u:1,h:esc(t)});busy=true;draw();let r;
+ try{const id=t.match(/CRMS-\d{4}-\d+/i);
+  if(id){const c=await api('/track/'+id[0].toUpperCase()),i=ST.indexOf(c.status),l=c.updates[c.updates.length-1];
+   r=`<b>${c.cid}</b> · ${esc(c.crime_type)}<div class="flex gap-1 my-2">${ST.map((x,k)=>`<i class="h-1.5 flex-1 rounded ${k<=i?'bg-cyan-400':'bg-slate-600'}"></i>`).join('')}</div>${badge(c.status)}<div class="mt-2 text-xs text-slate-300">Officer: ${esc(c.officer||'awaiting assignment')}<br>Latest: ${esc(l.note)} (${fd(l.created_at)})</div><div class="mt-2">${lnk('#/track/'+c.cid,'Open full timeline')}</div>`}
+  else{const k=KB.find(([re])=>re.test(t));r=k?await k[1]():FALL}}
+ catch(e){r=/No complaint/.test(e.message)?'I could not find that ID. Please check it and try again, for example <b>CRMS-2026-1042</b>.':'Something went wrong. Please try again.'}
+ await new Promise(z=>setTimeout(z,450));M.push({h:r});busy=false;draw();ic()}
+function draw(){const m=$('#bm');if(!m)return;
+ m.innerHTML=M.map(x=>x.u?`<div class="flex justify-end"><div class="max-w-[85%] px-3 py-2 rounded-2xl rounded-br-sm text-sm bg-gradient-to-r from-cyan-500 to-violet-500 text-white">${x.h}</div></div>`:`<div class="flex"><div class="max-w-[92%] px-3 py-2 rounded-2xl rounded-bl-sm text-sm leading-relaxed bg-white/10 border border-white/10">${x.h}</div></div>`).join('')+(busy?`<div class="flex gap-1 px-3 py-3 w-16 rounded-2xl bg-white/10">${[0,1,2].map(i=>`<i class="w-2 h-2 rounded-full bg-cyan-300 animate-bounce" style="animation-delay:${i*.15}s"></i>`).join('')}</div>`:'');m.scrollTop=m.scrollHeight}
+const CH=['How do I file a complaint?','Track my complaint','My cases','Emergency numbers','Cyber fraud help'];
+function render(){if(open&&!M.length)M.push({h:KB[0][1]()+'<div class="text-xs text-slate-400 mt-1">Tip: paste a case ID to see its status.</div>'});
+ bot.innerHTML=(open?`<div class="fixed bottom-24 right-4 sm:right-5 z-[45] w-[22rem] max-w-[calc(100vw-2rem)] h-[32rem] max-h-[70vh] glass anim flex flex-col overflow-hidden"><div class="flex items-center gap-3 p-4 border-b border-white/10"><div class="w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-cyan-400 to-fuchsia-500"><i data-lucide="bot" class="text-slate-900"></i></div><div class="flex-1"><b class="block leading-tight">CRMS Assistant</b><span class="text-[11px] text-emerald-300 flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-emerald-400"></i>online · replies instantly</span></div></div><div id="bm" class="flex-1 overflow-y-auto p-3 space-y-3"></div><div class="px-3 pb-2 flex gap-2 overflow-x-auto">${CH.map(c=>`<button type="button" data-c="${c}" class="ghost !py-1 !px-3 !text-xs whitespace-nowrap">${c}</button>`).join('')}</div><form id="bf" class="p-3 border-t border-white/10 flex gap-2"><input id="bi" class="inp" placeholder="Ask anything or paste a case ID" autocomplete="off"><button class="btn !px-3" aria-label="Send"><i data-lucide="send" class="w-4 h-4"></i></button></form></div>`:'')+`<button id="bt" class="btn fixed bottom-5 right-4 sm:right-5 z-[45] !w-14 !h-14 !p-0 !rounded-full" aria-label="${open?'Close':'Open'} assistant"><i data-lucide="${open?'x':'message-circle'}"></i></button>`;
+ ic();draw();$('#bt').onclick=()=>{open=!open;render();if(open)$('#bi').focus()};
+ if(open){$('#bf').onsubmit=e=>{e.preventDefault();const i=$('#bi');send(i.value);i.value=''};bot.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>send(b.dataset.c))}}
+render()})();
 route();
 </script></body></html>
